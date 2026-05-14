@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INEC Voter Eligibility Checker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0a5c2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: hidden;
+    }
+
+    .marquee-bar {
+      width: 100%;
+      background: #f5a623;
+      padding: 8px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 3px solid #d4880f;
+      position: relative;
+      z-index: 10;
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      animation: marquee 28s linear infinite;
+    }
+
+    .marquee-track:hover { animation-play-state: paused; }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0a5c2e;
+      letter-spacing: 0.4px;
+      padding: 0 2.5rem;
+    }
+
+    .marquee-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #0a5c2e;
+      flex-shrink: 0;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .top-bar {
+      width: 100%;
+      background: #083d1e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 1rem;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .top-bar-flag { display: flex; border-radius: 3px; overflow: hidden; width: 28px; height: 18px; flex-shrink: 0; }
+    .tf-g { background: #0a5c2e; flex: 1; }
+    .tf-w { background: #fff; flex: 1; }
+
+    .top-bar-text {
+      font-size: 11px;
+      color: #a8d5b5;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 500px;
+      padding: 2rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .inec-header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+      animation: dropIn 0.8s 0.1s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .logo-outer {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid #f5a623;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      position: relative;
+      animation: pulse-ring 2.5s ease-in-out infinite;
+    }
+
+    .logo-outer::before {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px dashed rgba(245,166,35,0.35);
+      animation: spin 12s linear infinite;
+    }
+
+    .inec-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .inec-sub {
+      font-size: 11px;
+      color: #a8d5b5;
+      margin-top: 5px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .card {
+      width: 100%;
+      background: #fff;
+      border-radius: 24px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+      animation: slideUp 0.8s 0.25s cubic-bezier(.22,1,.36,1) both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #0a5c2e, #1a8a48, #f5a623, #1a8a48, #0a5c2e);
+      background-size: 200%;
+      animation: shimmer-bar 3s linear infinite;
+    }
+
+    @keyframes shimmer-bar {
+      from { background-position: 0% center; }
+      to { background-position: 200% center; }
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eaf6ee;
+      color: #0a5c2e;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 1.25rem;
+      margin-top: 0.5rem;
+      border: 1px solid #c2e8ce;
+    }
+
+    .card-tag-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #1a8a48;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0a5c2e;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .input-wrap { position: relative; margin-bottom: 1.25rem; }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 15px 50px 15px 18px;
+      font-size: 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      border: 2px solid #d0e8d8;
+      border-radius: 14px;
+      outline: none;
+      color: #1a1a1a;
+      background: #f7fbf8;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s, transform 0.2s;
+      -moz-appearance: textfield;
+      letter-spacing: 1px;
+    }
+
+    .input-wrap input::-webkit-inner-spin-button,
+    .input-wrap input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .input-wrap input:focus {
+      border-color: #0a5c2e;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(10,92,46,0.1);
+      transform: translateY(-1px);
+    }
+
+    .input-icon {
+      position: absolute;
+      right: 16px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 22px;
+      pointer-events: none;
+    }
+
+    .hint-row { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+
+    .hint-pill {
+      background: #f0f9f4;
+      border: 1px solid #c2e8ce;
+      color: #0a5c2e;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      user-select: none;
+    }
+
+    .hint-pill:hover {
+      background: #0a5c2e;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(10,92,46,0.25);
+    }
+
+    .hint-pill:active { transform: scale(0.96); }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      background: #0a5c2e;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(10,92,46,0.35);
+    }
+
+    .btn:hover { background: #0d7038; transform: translateY(-2px); box-shadow: 0 10px 28px rgba(10,92,46,0.4); }
+    .btn:active { transform: scale(0.97) translateY(0); }
+
+    .btn-shimmer {
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      animation: btn-sweep 2.5s ease-in-out infinite;
+    }
+
+    @keyframes btn-sweep {
+      0% { left: -100%; }
+      50%, 100% { left: 150%; }
+    }
+
+    .result-box {
+      margin-top: 1.5rem;
+      border-radius: 16px;
+      padding: 0 1.25rem;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.6s cubic-bezier(.22,1,.36,1), opacity 0.4s ease, padding 0.4s;
+    }
+
+    .result-box.show { max-height: 420px; opacity: 1; padding: 1.25rem; }
+    .result-box.eligible { background: #eaf6ee; border: 2px solid #1a8a48; }
+    .result-box.ineligible { background: #fff8ed; border: 2px solid #f5a623; }
+    .result-box.error { background: #fef2f2; border: 2px solid #dc2626; }
+
+    .result-inner { display: flex; align-items: flex-start; gap: 14px; }
+
+    .result-emoji {
+      font-size: 36px; line-height: 1; flex-shrink: 0;
+      animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    .result-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px; font-weight: 700;
+      margin-bottom: 5px; line-height: 1.3;
+    }
+
+    .result-box.eligible .result-title { color: #0a5c2e; }
+    .result-box.ineligible .result-title { color: #b45309; }
+    .result-box.error .result-title { color: #dc2626; }
+
+    .result-msg { font-size: 13.5px; color: #555; line-height: 1.65; }
+
+    .age-bar-wrap { margin-top: 12px; display: none; }
+    .age-bar-wrap.visible { display: block; }
+
+    .age-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-bottom: 5px; }
+
+    .age-bar-track { height: 8px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+
+    .age-bar-fill {
+      height: 100%; border-radius: 99px; width: 0%;
+      transition: width 1s cubic-bezier(.22,1,.36,1);
+    }
+
+    .age-bar-fill.green { background: linear-gradient(90deg, #1a8a48, #0a5c2e); }
+    .age-bar-fill.amber { background: linear-gradient(90deg, #f5a623, #d4880f); }
+
+    .vote-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 12px 22px;
+      background: #0a5c2e;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(10,92,46,0.35);
+      animation: popIn 0.5s 0.3s cubic-bezier(.34,1.56,.64,1) both;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .vote-btn:hover {
+      background: #0d7038;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(10,92,46,0.45);
+    }
+
+    .vote-btn:active { transform: scale(0.97); }
+    .vote-btn-arrow { transition: transform 0.2s; }
+    .vote-btn:hover .vote-btn-arrow { transform: translateX(5px); }
+
+    .divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 1.5rem 0 0;
+      font-size: 11px; color: #bbb;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: #e5e7eb;
+    }
+
+    .footer { margin-top: 1.75rem; text-align: center; animation: dropIn 0.6s 0.6s both; }
+
+    .footer-flag { display: flex; border-radius: 6px; overflow: hidden; width: 54px; height: 14px; margin: 0 auto 8px; }
+    .ff-g { background: #0a5c2e; flex: 1; }
+    .ff-w { background: #fff; flex: 1; }
+    .footer-text { font-size: 11px; color: #7db893; letter-spacing: 0.5px; }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(36px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.4) rotate(-10deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes pulse-ring {
+      0%,100% { box-shadow: 0 0 0 0 rgba(245,166,35,0.5); }
+      50% { box-shadow: 0 0 0 12px rgba(245,166,35,0); }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      15% { transform: translateX(-9px); }
+      30% { transform: translateX(9px); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+    .shake { animation: shake 0.5s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-bar-flag"><div class="tf-g"></div><div class="tf-w"></div><div class="tf-g"></div></div>
+    <span class="top-bar-text">Federal Republic of Nigeria — Official Voter Check Portal</span>
+    <div class="top-bar-flag"><div class="tf-g"></div><div class="tf-w"></div><div class="tf-g"></div></div>
+  </div>
+
+  <!-- MARQUEE -->
+  <div class="marquee-bar">
+    <div class="marquee-track">
+      <span class="marquee-item"><span class="marquee-dot"></span> INEC 2025 Continuous Voter Registration is OPEN</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> You must be 18 years or older to vote in Nigeria</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> Collect your Permanent Voter Card (PVC) at your Local Government Area</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> Your vote is your power — Exercise it responsibly</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> Visit inec.gov.ng for more information</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> INEC operates under Section 153 of the 1999 Constitution</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> INEC 2025 Continuous Voter Registration is OPEN</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> You must be 18 years or older to vote in Nigeria</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> Collect your Permanent Voter Card (PVC) at your Local Government Area</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> Your vote is your power — Exercise it responsibly</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> Visit inec.gov.ng for more information</span>
+      <span class="marquee-item"><span class="marquee-dot"></span> INEC operates under Section 153 of the 1999 Constitution</span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="wrapper">
+    <div class="inec-header">
+      <div class="logo-outer">
+        <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" stroke="#0a5c2e" stroke-width="3" fill="none"/>
+          <path d="M14 24h20M24 14v20" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="5" fill="#0a5c2e"/>
+          <path d="M12 16l4 4M32 16l4-4M12 32l4-4M32 32l4 4" stroke="#0a5c2e" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="inec-title">INEC Voter Eligibility</div>
+      <div class="inec-sub">Independent National Electoral Commission</div>
+    </div>
+
+    <div class="card">
+      <div class="card-tag">
+        <span class="card-tag-dot"></span>
+        Portal Active
+      </div>
+
+      <label class="form-label" for="year">Enter Your Year of Birth</label>
+      <div class="input-wrap">
+        <input type="number" id="year" placeholder="e.g. 1998" min="1900" max="2026" />
+        <span class="input-icon">📅</span>
+      </div>
+
+      <div class="hint-row">
+        <span class="hint-pill" onclick="setYear(2007)">Born 2007</span>
+        <span class="hint-pill" onclick="setYear(2000)">Born 2000</span>
+        <span class="hint-pill" onclick="setYear(1990)">Born 1990</span>
+        <span class="hint-pill" onclick="setYear(1980)">Born 1980</span>
+      </div>
+
+      <button class="btn" id="btn">
+        <span class="btn-shimmer"></span>
+        Check My Eligibility
+      </button>
+
+      <div class="result-box" id="result-box">
+        <div class="result-inner">
+          <span class="result-emoji" id="result-icon"></span>
+          <div>
+            <div class="result-title" id="result-title"></div>
+            <div class="result-msg" id="result-msg"></div>
+          </div>
+        </div>
+        <div class="age-bar-wrap" id="age-bar-wrap">
+          <div class="age-bar-label">
+            <span id="bar-left">0 yrs</span>
+            <span id="bar-right">Voting Age: 18</span>
+          </div>
+          <div class="age-bar-track">
+            <div class="age-bar-fill" id="age-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider">Federal Republic of Nigeria</div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-flag">
+        <div class="ff-g"></div><div class="ff-w"></div><div class="ff-g"></div>
+      </div>
+      <div class="footer-text">Nigeria &bull; Democracy &bull; Participation &bull; 2026</div>
+    </div>
+  </div>
+
+  <script>
+    const btn = document.getElementById('btn');
+    const yearInput = document.getElementById('year');
+    const resultBox = document.getElementById('result-box');
+    const resultIcon = document.getElementById('result-icon');
+    const resultTitle = document.getElementById('result-title');
+    const resultMsg = document.getElementById('result-msg');
+    const ageBarWrap = document.getElementById('age-bar-wrap');
+    const ageBarFill = document.getElementById('age-bar-fill');
+    const barLeft = document.getElementById('bar-left');
+    const barRight = document.getElementById('bar-right');
+
+    function setYear(y) {
+      yearInput.value = y;
+      yearInput.focus();
+      yearInput.style.transform = 'scale(1.03)';
+      setTimeout(() => yearInput.style.transform = '', 200);
+    }
+
+    function removeVoteBtn() {
+      const old = document.getElementById('vote-link');
+      if (old) old.remove();
+    }
+
+    function addVoteBtn() {
+      removeVoteBtn();
+      const a = document.createElement('a');
+      a.id = 'vote-link';
+      a.href = 'https://inecnigeria.org/';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'vote-btn';
+      a.innerHTML = '🗳️ Proceed to INEC Official Website <span class="vote-btn-arrow">→</span>';
+      ageBarWrap.after(a);
+    }
+
+    function showResult(icon, title, msg, type, age) {
+      resultBox.classList.remove('show', 'eligible', 'ineligible', 'error');
+      ageBarWrap.classList.remove('visible');
+      removeVoteBtn();
+      void resultBox.offsetWidth;
+
+      resultIcon.textContent = icon;
+      resultTitle.textContent = title;
+      resultMsg.textContent = msg;
+      resultBox.classList.add('show', type);
+
+      if (age !== null && age < 200) {
+        ageBarWrap.classList.add('visible');
+        ageBarFill.className = 'age-bar-fill ' + (age >= 18 ? 'green' : 'amber');
+        barLeft.textContent = age + ' yrs old';
+        barRight.textContent = age >= 18 ? 'Eligible ✓' : '18 needed';
+        const pct = Math.min((age / 18) * 100, 100);
+        setTimeout(() => { ageBarFill.style.width = pct + '%'; }, 100);
+      }
+    }
+
+    function checkEligibility() {
+      const val = Number(yearInput.value);
+      const currentYear = new Date().getFullYear();
+      const age = currentYear - val;
+      ageBarFill.style.width = '0%';
+
+      if (!yearInput.value || val < 1900 || val > currentYear) {
+        yearInput.classList.remove('shake');
+        void yearInput.offsetWidth;
+        yearInput.classList.add('shake');
+        showResult('⚠️', 'Invalid Entry', 'Please enter a valid year of birth between 1900 and ' + currentYear + '.', 'error', null);
+        return;
+      }
+
+      if (age >= 200) {
+        showResult('💀', 'That Cannot Be Right', 'You entered ' + val + ', making you ' + age + ' years old. Please double-check your year of birth.', 'error', null);
+      } else if (age < 18) {
+        const yearsLeft = 18 - age;
+        showResult('⏳', 'Not Yet Eligible', 'You are ' + age + ' year' + (age !== 1 ? 's' : '') + ' old. You need to be 18 to vote. Come back in ' + yearsLeft + ' year' + (yearsLeft !== 1 ? 's' : '') + '!', 'ineligible', age);
+      } else {
+        showResult('✅', 'You Are Eligible to Vote!', 'You are ' + age + ' years old and fully qualify under INEC requirements. Collect your PVC at your nearest LGA and make your vote count for Nigeria!', 'eligible', age);
+        setTimeout(addVoteBtn, 400);
+      }
+    }
+
+    btn.addEventListener('click', checkEligibility);
+    yearInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkEligibility(); });
+    yearInput.addEventListener('animationend', () => yearInput.classList.remove('shake'));
+  </script>
+
+</body>
+</html>
